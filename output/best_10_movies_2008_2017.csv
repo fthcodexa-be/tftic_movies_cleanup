@@ -1,0 +1,11 @@
+movieId,rating_median,movie,date,genres
+6710,4.5,"Dark Knight, The",2008,Action|Crime|Drama|IMAX
+7258,4.5,Shutter Island,2010,Drama|Mystery|Thriller
+7372,4.0,Inception,2010,Action|Crime|Drama|Mystery|Sci-Fi|Thriller|IMAX
+6772,4.0,WALL·E,2008,Adventure|Animation|Children|Romance|Sci-Fi
+7212,4.0,Avatar,2009,Action|Adventure|Sci-Fi|IMAX
+7010,4.0,Inglourious Basterds,2009,Action|Drama|War
+8376,4.0,Interstellar,2014,Sci-Fi|IMAX
+6885,4.0,Slumdog Millionaire,2008,Crime|Drama|Romance
+7090,4.0,District 9,2009,Mystery|Sci-Fi|Thriller
+7018,4.0,Star Trek,2009,Action|Adventure|Sci-Fi|IMAX

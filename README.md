@@ -1,7 +1,7 @@
 # Required Tools
 
 - Python
-- Pandas or Polars
+- Pandas
 - Matplotlib
 
 # Project description

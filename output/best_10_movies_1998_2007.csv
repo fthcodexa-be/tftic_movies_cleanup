@@ -1,0 +1,11 @@
+movieId,rating_median,movie,date,genres
+1939,4.5,"Matrix, The",1999,Action|Sci-Fi|Thriller
+2226,4.5,Fight Club,1999,Action|Crime|Drama|Thriller
+3638,4.5,"Lord of the Rings: The Fellowship of the Ring, The",2001,Adventure|Fantasy
+3141,4.5,Memento,2000,Mystery|Thriller
+6315,4.5,"Departed, The",2006,Crime|Drama|Thriller
+2996,4.5,Snatch,2000,Comedy|Crime|Thriller
+2145,4.0,American Beauty,1999,Drama|Romance
+1503,4.0,Saving Private Ryan,1998,Action|Drama|War
+4800,4.0,"Lord of the Rings: The Return of the King, The",2003,Action|Adventure|Drama|Fantasy
+2078,4.0,"Sixth Sense, The",1999,Drama|Horror|Mystery
