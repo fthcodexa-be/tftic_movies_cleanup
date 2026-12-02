@@ -1,4 +1,5 @@
 import os
+from colorama import Fore, Style
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt 
@@ -64,38 +65,76 @@ cleaned_movies = pd.DataFrame({
     "last_rated": merged["last_rated"]
 }, index=pd.Index(merged["movieId"], name="movieId"))
 
-print(cleaned_movies.head())
-
 ''' 
 Data Process (step 2):
 '''
 
-# 10 best movies of the last 10 years
-last_registred_year = cleaned_movies["date"].max()
-best_movies = (cleaned_movies[(cleaned_movies["rating_count"] >= 50) & (cleaned_movies["date"] > last_registred_year - 10)].nlargest(10, ["rating_median", "rating_count"]))
-print(f"10 best movies ( until {last_registred_year}):")
-print(best_movies[["movie", "date", "rating_median"]].sort_values("rating_median", ascending=False))
+# Top 10 movies of the last 30 years, by decade
+last_year = cleaned_movies["date"].max()
+
+def get_by_decade(start_years: list[int]) -> list[dict]:
+    results = []
+    for start in start_years:
+        end = start + 10
+        items = (
+            cleaned_movies[
+                (cleaned_movies["rating_count"] >= 50)
+                & cleaned_movies["date"].between(start, end, inclusive="right")
+            ]
+            .nlargest(10, ["rating_median", "rating_count"])
+        )
+        results.append({
+            "decade": f"{start + 1} - {end}",
+            "items": items[["rating_median", "movie", "date", "genres"]],
+        })
+    return results
+
+best_movies = get_by_decade([last_year - 10, last_year - 20, last_year - 30])
+
+for decade in best_movies:
+    print(f"{Fore.YELLOW}{Style.BRIGHT}Best movies {decade['decade']}:{Style.RESET_ALL}")
+    print(decade["items"], end="\n\n")
 
 ''' 
 Data Visualization (step 3):
 '''
 
-# 5 best genres
-best_genres = (
-  best_movies["genres"]
-  .str.split("|")
-  .explode()
-  .value_counts()
-  .head(5)
-)
-print("5 best genres :")
-print(best_genres)
+# 5 best genres by decade
+def get_best_genres(decades: list[dict]) -> list[dict]:
+    results = []
+    for decade in decades:
+        genres = (
+            decade["items"]["genres"]
+            .str.split("|")
+            .explode()
+            .value_counts()
+            .head(5)
+        )
+        results.append({"decade": decade["decade"], "genres": genres})
+    return results
 
-fig, ax = plt.subplots()
-bars = ax.barh(best_genres.index, best_genres.values, color="#4C72B0", height=0.6)
-ax.bar_label(bars, padding=4) 
-ax.invert_yaxis()
-ax.set_title(f"Top 5 genres among the best movies between {last_registred_year - 10} and {last_registred_year}.")
+
+best_genres = get_best_genres(best_movies)
+
+for decade in best_genres:
+    print(f"Top 5 genres {decade['decade']}:")
+    print(decade["genres"], end="\n\n")
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharex=True)
+
+for ax, decade in zip(axes, reversed(best_genres)):
+    genres = decade["genres"]
+    bars = ax.barh(genres.index, genres.values, color="#4C72B0", height=0.6)
+    ax.bar_label(bars, padding=4)
+    ax.invert_yaxis()
+    ax.set_title(decade["decade"], loc="left")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.xaxis.get_major_locator().set_params(integer=True)
+
+fig.suptitle("Top 5 genres among the best movies, by decade")
+fig.supxlabel("Number of movies")
+fig.tight_layout()
+fig.savefig("output/best_genres_by_decade.png", dpi=150, bbox_inches="tight")
 plt.show()
 
 
@@ -104,7 +143,11 @@ Output (step 4):
 '''
 os.makedirs("output", exist_ok=True)
 
-cleaned_movies.to_csv(f"output/movies_clean_export.csv")
-print(open("output/movies_clean_export.csv", encoding="utf-8").read()[:150])
+for period in best_movies:
+    label = period["decade"].replace(" - ", "_")
+    path = f"output/best_10_movies_{label}.csv"
+    period["items"].to_csv(path)
+    print(f"{Fore.GREEN}Exported {path}{Style.RESET_ALL}")
+    print(pd.read_csv(path).head(3), end="\n\n")
 
 
